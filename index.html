@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CON CARIÑO ATTE: JOSUE...</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #070707;
+      height: 100%;
+      width: 100%;
+    }
+
+    #bgCanvas, #fgCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+    }
+
+    #topText {
+      position: absolute;
+      top: 10px;
+      width: 100%;
+      text-align: center;
+      font-size: 24px;
+      color: #ff8ac7;
+      font-family: 'Arial', sans-serif;
+      z-index: 3;
+    }
+
+    #message {
+      position: absolute;
+      top: 50px;
+      width: 100%;
+      text-align: center;
+      font-size: 20px;
+      color: white;
+      font-family: Arial, sans-serif;
+      z-index: 3;
+    }
+
+    #introVideo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 360px;
+      z-index: 3;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="topText">PARA MI  QUERIDA</div>
+  <div id="message">💖 Haz clic en cualquier parte para comenzar 💖</div>
+
+  <video id="introVideo" autoplay muted loop playsinline>
+    <source src="gatito.mp4" type="video/mp4">
+    Tu navegador no soporta el video.
+  </video>
+
+  <canvas id="bgCanvas"></canvas>
+  <canvas id="fgCanvas"></canvas>
+
+  <audio id="audioPlayer" loop>
+    <source src="hey_lover.mp3" type="audio/mpeg">
+    Tu navegador no soporta el elemento de audio.
+  </audio>
+
+  <script>
+    const bgCanvas = document.getElementById('bgCanvas');
+    const fgCanvas = document.getElementById('fgCanvas');
+    const audio = document.getElementById('audioPlayer');
+    const message = document.getElementById('message');
+    const introVideo = document.getElementById('introVideo');
+    const topText = document.getElementById('topText');
+
+    bgCanvas.width = fgCanvas.width = window.innerWidth;
+    bgCanvas.height = fgCanvas.height = window.innerHeight;
+
+    const bgCtx = bgCanvas.getContext('2d');
+    const fgCtx = fgCanvas.getContext('2d');
+
+    function heartX(t) {
+      return 16 * Math.pow(Math.sin(t), 3);
+    }
+
+    function heartY(t) {
+      return 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    }
+
+    const floatingHearts = [];
+    const colors = ['#FF0000', '#FF4D6D', '#FF6B81', '#FF7F7F', '#FF9999', '#FFB3B3'];
+
+    function createHeart() {
+      const baseSize = Math.random() * 0.6 + 1.2;
+      return {
+        x: Math.random() * bgCanvas.width,
+        y: bgCanvas.height + 20,
+        baseSize: baseSize,
+        speed: Math.random() * 1 + 0.5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        time: Math.random() * 100
+      };
+    }
+
+    let heartInterval = setInterval(() => {
+      if (floatingHearts.length < 225) {//cantidada de corazones
+        floatingHearts.push(createHeart());
+      } else {
+        clearInterval(heartInterval);
+      }
+    }, 30);
+
+    function drawFloatingHearts() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      for (let heart of floatingHearts) {
+        heart.y -= heart.speed;
+        heart.time += 0.1;
+
+        const pulse = Math.sin(heart.time) * 0.15 + 1; // Pulso  de los coraoes
+        const animatedSize = heart.baseSize * pulse;
+
+        drawSmallHeart(bgCtx, heart.x, heart.y, animatedSize, heart.color);
+
+        if (heart.y < -20) {
+          Object.assign(heart, createHeart());
+        }
+      }
+      requestAnimationFrame(drawFloatingHearts);
+    }
+
+    function drawSmallHeart(ctx, x, y, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size * 1.2, size * 1.2); // TAMAÑO DE LOS CORAZONES
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-5, -5, -10, 5, 0, 10);
+      ctx.bezierCurveTo(10, 5, 5, -5, 0, 0);
+
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 15;
+
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    let i = 0;
+    const total = 300;
+
+    function drawHeart() {
+      if (i < total) {
+        const t = i * (2 * Math.PI / total);
+        const x = heartX(t);
+        const y = heartY(t);
+
+        fgCtx.save();
+        fgCtx.translate(fgCanvas.width / 2, fgCanvas.height / 2);
+        fgCtx.scale(18, -18);
+        fgCtx.lineWidth = 0.05;
+        fgCtx.strokeStyle = 'red';
+        fgCtx.beginPath();
+        fgCtx.moveTo(0, 0);
+        fgCtx.lineTo(x, y);
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        i++;
+        setTimeout(drawHeart, 50);
+      } else {
+        const text = '𝑰 𝒍𝒐𝒗𝒆 𝒚𝒐𝒖[nombre] ';
+        const x = fgCanvas.width / 2;
+        const y = fgCanvas.height / 2;
+        fgCtx.font = 'bold 40px Arial';
+        fgCtx.textAlign = 'center';
+
+        for (let i = 8; i > 0; i--) {
+          fgCtx.fillStyle = `rgba(0, 0, 0, ${0.1 + (8 - i) * 0.1})`;
+          fgCtx.fillText(text, x + i, y + i);
+        }
+
+        fgCtx.shadowColor = 'rgba(247, 245, 245, 0.1)';
+        fgCtx.shadowBlur = 20;
+        fgCtx.shadowOffsetX = 0;
+        fgCtx.shadowOffsetY = 0;
+
+        fgCtx.fillStyle = '#f7f5f5';
+        fgCtx.fillText(text, x, y);
+      }
+    }
+
+    document.body.addEventListener('click', () => {
+      introVideo.style.display = 'none';
+      message.style.display = 'none';
+      topText.style.display = 'none';
+      audio.play();
+      drawFloatingHearts();
+      drawHeart();
+    });
+  </script>
+
+</body>
+</html>
+
